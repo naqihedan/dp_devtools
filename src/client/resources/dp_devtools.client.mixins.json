@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "dev.dpdevtools.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"GameRendererAccessor",
+		"MouseHandlerAccessor",
+		"DialogScreenAccessor",
+		"MinecraftChatFreezeGuardMixin",
+		"ChatComponentFreezeGuardMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,0 +1,16 @@
+# 默认按文本处理，检出时保持原样，不做换行转换
+* text=auto eol=lf
+
+# Windows 脚本必须 CRLF（PowerShell 5.1 / cmd 对 LF 的处理有坑）
+*.ps1   text eol=crlf
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+
+# Gradle wrapper 在 CI 上要可执行
+gradlew       text eol=lf
+gradlew.bat   text eol=crlf
+
+# 二进制
+*.jar   binary
+*.png   binary
+*.ogg   binary

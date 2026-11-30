@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "dp_devtools",
+	"version": "${version}",
+	"name": "DataPack DevTools",
+	"description": "数据包开发辅助工具：游戏内一键发送聊天/指令、查看游戏日志（latest.log）、本地网桥（HTTP），便于排查数据包报错与自动化测试。",
+	"authors": [
+		"一只那起的核弹"
+	],
+	"contributors": [
+		"GitHub Copilot",
+		"DeepSeek"
+	],
+	"contact": {
+		"homepage": "https://space.bilibili.com/39980832",
+		"sources": "https://github.com/naqihedan/dp_devtools"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.dpdevtools.DpDevTools"
+		],
+		"client": [
+			"dev.dpdevtools.client.DpDevToolsClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "dp_devtools.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": ">=26.2 <26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

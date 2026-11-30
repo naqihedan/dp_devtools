@@ -1,0 +1,68 @@
+# gradle
+
+.gradle/
+build/
+out/
+classes/
+
+# eclipse
+
+*.launch
+
+# idea
+
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# vscode
+
+.settings/
+.vscode/
+bin/
+.classpath
+.project
+
+# macos
+
+*.DS_Store
+
+# fabric
+
+run/
+
+# java
+
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+# build check logs
+
+build_*.txt
+
+# ---- 本机私有配置：绝对不要提交 ----
+# 启动命令里含微软登录 accessToken
+game_launch_cmd.txt
+game_launch.bat
+# 路径发现配置（含个人绝对路径）
+discover.json
+# 游戏运行日志（含玩家名、服务器地址、聊天）
+game_console.log
+_rt.log
+*.log
+# 个人调试脚本与临时产物
+scripts/
+__pycache__/
+*.pyc
+*.tmp
+*.bak
+*~
+# 运行时状态文件（测试时写出的记分项名）
+*.playhead
+*.vis_idx
+M.*_score
+M.vis_win
+notes.len

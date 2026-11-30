@@ -1,0 +1,73 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+repositories {
+	mavenCentral()
+	maven { url 'https://maven.fabricmc.net/' }
+	maven { url 'https://oss.sonatype.org/content/groups/public/' }
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"dp_devtools" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+
+}
+
+dependencies {
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// Fabric API. This is technically optional, but you probably want it anyway.
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// 编译期需要 GLFW 常量（网桥 /api/click 复现鼠标事件）；运行时由游戏自带，不打包。
+	compileOnly "org.lwjgl:lwjgl-glfw:3.4.1"
+
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+// 开发启动：默认用 Gradle 的 ./run；想共用真实实例（同一套存档/数据包/资源包/日志）时，
+// 用 -PgameDir="D:/path/to/.minecraft/versions/26.3 Rhythm_Axe" 或环境变量 MC_VERSION_DIR 指定。
+// 仓库里不写死个人路径。
+tasks.named('runClient', JavaExec) {
+	jvmArgs '-Xmx4G'
+	def gameDir = (project.findProperty('gameDir') ?: System.getenv('MC_VERSION_DIR') ?: '').toString()
+	if (gameDir) {
+		args '--gameDir', gameDir.replace('\\', '/')
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+	// if it is present.
+	// If you remove this line, sources will not be generated.
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
