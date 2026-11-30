@@ -59,13 +59,14 @@ $token = ""
 # 配置路径：优先环境变量 MC_VERSION_DIR，其次 discover.json，最后当前目录向上探测
 $cfgScript = Join-Path $PSScriptRoot 'dppaths.py'
 $configPath = ''
-if (Test-Path $cfgScript) {
-    $vd = (& python $cfgScript version_dir 2>$null | Select-Object -First 1)
-    if ($env:MC_VERSION_DIR) { $vd = $env:MC_VERSION_DIR }
+if ($env:MC_VERSION_DIR) {
+    $configPath = Join-Path $env:MC_VERSION_DIR 'config\dp_devtools.json'
+}
+if ((-not $configPath -or -not (Test-Path $configPath)) -and (Test-Path $cfgScript)) {
+    $vd = (& python $cfgScript --get 2>$null)
     if ($vd) { $configPath = Join-Path $vd 'config\dp_devtools.json' }
 }
-if (-not $configPath -or -not (Test-Path $configPath)) { $configPath = '' }
-if (Test-Path $configPath) {
+if ($configPath -and (Test-Path $configPath)) {
     try {
         $cfg = Get-Content $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
         if ($cfg.bridgePort) { $port = [int]$cfg.bridgePort }
@@ -183,3 +184,4 @@ switch ($Action.ToLower()) {
         Write-Host "可用操作: status / health / command / runchat / batch / chat / logs / state / worldrestart / screenshot"
     }
 }
+

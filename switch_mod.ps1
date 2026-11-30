@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $verDir = $Instance
 if (-not $verDir) {
-    $verDir = (& python (Join-Path $root 'dppaths.py') version_dir 2>$null | Select-Object -First 1)
+    $verDir = (& python (Join-Path $root 'dppaths.py') --get 2>$null)
 }
 if (-not $verDir) {
     Write-Host '[错误] 找不到游戏目录。请设置环境变量 MC_VERSION_DIR，或用 -Instance 指定。'

@@ -213,12 +213,13 @@ public final class ClientBridgeActions implements BridgeServer.ClientActions {
 					double winY = (double) y * mc.getWindow().getHeight() / fbH;
 					long handle = mc.getWindow().handle();
 					net.minecraft.client.MouseHandler mouse = mc.mouseHandler;
-					var accessor = (dev.dpdevtools.client.mixin.MouseHandlerAccessor) (Object) mouse;
-					accessor.dpDevTools$onMove(handle, winX, winY);
+					// 26.3 起 MouseHandler.onMove / onButton 已是 public，
+					// 且 onMove 多了两个 delta 参数（JDDDD）。
+					mouse.onMove(handle, winX, winY, 0.0, 0.0);
 					net.minecraft.client.input.MouseButtonInfo info =
 							new net.minecraft.client.input.MouseButtonInfo(button, 0);
-					accessor.dpDevTools$onButton(handle, info, org.lwjgl.glfw.GLFW.GLFW_PRESS);
-					accessor.dpDevTools$onButton(handle, info, org.lwjgl.glfw.GLFW.GLFW_RELEASE);
+					mouse.onButton(handle, info, org.lwjgl.glfw.GLFW.GLFW_PRESS);
+					mouse.onButton(handle, info, org.lwjgl.glfw.GLFW.GLFW_RELEASE);
 					double gx = mouse.getScaledXPos(mc.getWindow());
 					double gy = mouse.getScaledYPos(mc.getWindow());
 					JsonObject r = new JsonObject();
@@ -603,9 +604,8 @@ public final class ClientBridgeActions implements BridgeServer.ClientActions {
 						double winX = wh == null ? x : (double) x * mc.getWindow().getWidth() / wh[0];
 						double winY = wh == null ? y : (double) y * mc.getWindow().getHeight() / wh[1];
 						long handle = mc.getWindow().handle();
-						var accessor = (dev.dpdevtools.client.mixin.MouseHandlerAccessor) (Object) mc.mouseHandler;
-						accessor.dpDevTools$onMove(handle, winX, winY);
-						accessor.dpDevTools$onScroll(handle, 0, amount);
+						mc.mouseHandler.onMove(handle, winX, winY, 0.0, 0.0);
+						mc.mouseHandler.onScroll(handle, 0, amount);
 						JsonObject r = new JsonObject();
 						r.addProperty("ok", true);
 						r.addProperty("amount", amount);

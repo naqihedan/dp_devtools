@@ -149,10 +149,19 @@ def discover_script() -> str:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "--init":
+    arg = sys.argv[1] if len(sys.argv) > 1 else ""
+    if arg == "--init":
         if len(sys.argv) > 2:
             os.environ["MC_VERSION_DIR"] = sys.argv[2]
         print(discover_script())
+    elif arg in ("--get", "-g"):
+        print(version_dir())
+    elif arg in ("--name",):
+        print(version_name())
+    elif arg in ("--root",):
+        print(mc_root())
+    elif arg in ("--java",):
+        print(java_exe())
     else:
         print("versionDir =", version_dir())
         print("mcRoot     =", mc_root())

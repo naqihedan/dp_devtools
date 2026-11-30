@@ -3,8 +3,6 @@
 一个辅助开发 Minecraft 地图数据包的 **Fabric 客户端模组**（当前面向 Minecraft **26.2**，Mojang 新版本号体系）。
 
 > **AI 生成声明**：本项目的全部源码、脚本与文档均由 AI 编程助手生成或在其协助下完成，
-> 包括 GitHub Copilot（Claude / GPT 系列）与 DeepSeek。人类维护者负责需求定义、测试与验收。
-> 阅读或复用时请注意这一点。
 
 ## 功能
 

@@ -3,7 +3,7 @@
 param([string]$Instance = '')
 $mods = $Instance
 if (-not $mods) {
-    $vd = (& python (Join-Path $PSScriptRoot 'dppaths.py') version_dir 2>$null | Select-Object -First 1)
+    $vd = (& python (Join-Path $PSScriptRoot 'dppaths.py') --get 2>$null)
     if (-not $vd) { Write-Host '[错误] 找不到游戏目录（MC_VERSION_DIR）'; exit 1 }
     $mods = Join-Path $vd 'mods'
 }
