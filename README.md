@@ -1,6 +1,6 @@
 # DataPack DevTools（数据包开发工具）
 
-一个辅助开发 Minecraft 地图数据包的 **Fabric 客户端模组**（当前面向 Minecraft **26.2**，Mojang 新版本号体系）。
+一个辅助开发 Minecraft 地图数据包的 **Fabric 客户端模组**（当前面向 Minecraft **26.3**，Mojang 新版本号体系；声明兼容 `>=26.2 <26.4`，即同时可用于 26.2 与 26.3）。
 
 > **AI 生成声明**：本项目的全部源码、脚本与文档均由 AI 编程助手生成或在其协助下完成，
 
@@ -179,8 +179,10 @@ python restart_game.py --no-build   # 只重启
 - 发送消息/指令：`ClientPacketListener#sendChat / sendCommand`
 - 日志读取：`RandomAccessFile` 增量读取 + 环形缓冲（只保留最近 N 行）
 - 界面渲染：使用 26.x 新版渲染 API（`GuiGraphicsExtractor`）
-- Mixin：`GameRendererAccessor`、`MouseHandlerAccessor`、`DialogScreenAccessor`
+- Mixin：`GameRendererAccessor`、`DialogScreenAccessor`
   （GUI 自动化所需）、`MinecraftChatFreezeGuardMixin` / `ChatComponentFreezeGuardMixin`（退出卡死兜底）
+  > 26.3 起 `MouseHandler` 的 `onMove` 改为 public 且签名为 `(long,double,double,double,double)`，
+  > 因此不再需要 `MouseHandlerAccessor`，直接调用 `mouse.onMove(handle, x, y, 0.0, 0.0)` 即可。
 
 ## 目录结构
 
