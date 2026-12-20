@@ -59,7 +59,7 @@ public class LogViewerScreen extends Screen {
 	/** 文本相对面板左边距 */
 	private static final int TEXT_PAD_X = 2;
 	/** 滚动条厚度 */
-	private static final int SB_W = 6;
+	private static final int SB_W = 10;
 	/** 滚动条滑块最小长度 */
 	private static final int SB_MIN = 16;
 	/** 选择高亮颜色（半透明蓝） */
@@ -345,7 +345,8 @@ public class LogViewerScreen extends Screen {
 		if (filtered.size() <= visibleLines()) {
 			return false;
 		}
-		return mx >= vsbX() && mx <= vsbX() + SB_W && my >= trackTop() && my <= trackBottom();
+		// ★ 命中区比可见条宽 6px（只朝左扩，不越出面板），避免细条难以点中
+		return mx >= vsbX() - 6 && mx <= vsbX() + SB_W && my >= trackTop() && my <= trackBottom();
 	}
 
 	private void dragVScrollTo(double my) {
@@ -402,7 +403,8 @@ public class LogViewerScreen extends Screen {
 		if (maxHScroll() <= 0) {
 			return false;
 		}
-		return my >= hsbY() && my <= hsbY() + SB_W && mx >= hTrackLeft() && mx <= hTrackRight();
+		// ★ 命中区比可见条高 6px（只朝上扩），避免细条难以点中
+		return my >= hsbY() - 6 && my <= hsbY() + SB_W && mx >= hTrackLeft() && mx <= hTrackRight();
 	}
 
 	private void dragHScrollTo(double mx) {
@@ -754,12 +756,37 @@ public class LogViewerScreen extends Screen {
 		return super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
 	}
 
+	/** 诊断开关（排查拖拽不生效用）：为 true 时把鼠标事件写进日志。 */
+	private static final boolean DEBUG_MOUSE = false;
+
+	private static void dbg(String msg) {
+		if (DEBUG_MOUSE) {
+			DpDevTools.LOGGER.info("[LogViewer] {}", msg);
+		}
+	}
+
+	/**
+	 * 鼠标左键的 {@link MouseButtonEvent#button()} 值。
+	 *
+	 * <p>★ 26.3 实测为 **1**（不是 GLFW 的 0）。证据：诊断日志里所有左键事件都是
+	 * {@code button=1}（1065 条，无一例外），而 {@code == 0} 的判断从未命中
+	 * ⇒ 拖选/滚动条拖动全部失效。改用它可兼容两种编号。
+	 */
+	private static final int BUTTON_LEFT = 1;
+
+	private static boolean isLeftButton(MouseButtonEvent event) {
+		return event.button() == BUTTON_LEFT || event.button() == 0;
+	}
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		double mx = event.x();
 		double my = event.y();
+		dbg("click x=" + mx + " y=" + my + " button=" + event.button() + " dbl=" + doubleClick
+				+ " panel=[" + panelLeft + "," + panelRight + "]x[" + viewTop + "," + viewBottom + "]"
+				+ " filtered=" + filtered.size() + " focused=" + (getFocused() != null) + " dragging=" + isDragging());
 
-		if (event.button() == 0) {
+		if (isLeftButton(event)) {
 			// 1) 滚动条拖动（优先，不触发文本选择）
 			if (isOverVScrollbar(mx, my)) {
 				blurSearch();
@@ -781,13 +808,11 @@ public class LogViewerScreen extends Screen {
 			}
 		}
 
-		// 2) 交给按钮 / 搜索框
-		if (super.mouseClicked(event, doubleClick)) {
-			return true;
-		}
+		boolean handled = super.mouseClicked(event, doubleClick);
+		dbg("  super.mouseClicked -> " + handled + " | after: focused=" + (getFocused() != null) + " dragging=" + isDragging());
 
 		// 3) 面板内：开始文本选择（顺便让搜索框失焦，否则 Ctrl+C 会被它吃掉）
-		if (event.button() == 0 && !filtered.isEmpty()
+		if (isLeftButton(event) && !filtered.isEmpty()
 				&& mx >= panelLeft && mx <= panelRight && my >= viewTop && my <= viewBottom) {
 			blurSearch();
 			int li = lineAt(my);
@@ -810,15 +835,22 @@ public class LogViewerScreen extends Screen {
 					setSelection(li, ci, li, ci);
 				}
 				draggingSelection = true;
+				// ★ 26.3：MouseHandler 的拖拽派发依赖容器状态，同时置位父类 dragging 更稳
+				setDragging(true);
 			}
+			dbg("  -> 文本选择 li=" + li + " char=" + charAt(li, mx) + " draggingSelection=" + draggingSelection);
 			return true;
 		}
 
+		dbg("  -> 未处理，返回 false");
 		return false;
 	}
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+		dbg("drag x=" + event.x() + " y=" + event.y() + " dx=" + dragX + " dy=" + dragY
+				+ " button=" + event.button() + " sel=" + draggingSelection + " vs=" + draggingVScroll
+				+ " hs=" + draggingHScroll);
 		if (draggingVScroll) {
 			dragVScrollTo(event.y());
 			return true;
@@ -849,9 +881,11 @@ public class LogViewerScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
+		dbg("release button=" + event.button() + " sel=" + draggingSelection + " vs=" + draggingVScroll + " hs=" + draggingHScroll);
 		draggingSelection = false;
 		draggingVScroll = false;
 		draggingHScroll = false;
+		setDragging(false);
 		return super.mouseReleased(event);
 	}
 
